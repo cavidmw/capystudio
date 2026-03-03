@@ -1,0 +1,23 @@
+name: Günlük İzlenme Verisi Çek
+
+on:
+  schedule:
+    - cron: '55 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  fetch-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Veri çekme endpoint'ini tetikle
+        run: |
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST "${{ secrets.APP_URL }}/api/cron" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json")
+          echo "HTTP Status: $RESPONSE"
+          if [ "$RESPONSE" != "200" ]; then
+            echo "HATA: Endpoint $RESPONSE döndürdü"
+            exit 1
+          fi
+          echo "Başarılı: Veriler güncellendi"
